@@ -1,0 +1,61 @@
+﻿@page
+@model LoginModel
+
+<div class="max-w-md mx-auto mt-10 p-6 bg-white shadow rounded">
+    <h2 class="text-xl font-bold mb-4">Login</h2>
+    <form method="post" id="loginForm" class="space-y-4">
+        <div>
+            <label class="block">Username</label>
+            <input required asp-for="UserLogin.Username" class="w-full border p-2 rounded" />
+            <span asp-validation-for="UserLogin.Username" class="text-red-500 text-xs"></span>
+        </div>
+        <div>
+            <label class="block">Password</label>
+            <input required asp-for="UserLogin.Password" type="password" class="w-full border p-2 rounded" />
+            <span asp-validation-for="UserLogin.Password" class="text-red-500 text-xs"></span>
+
+        </div>
+        <div class="flex flex-row gap-2">
+            <button type="button" onclick="confirmLogin()" class="bg-green-500 text-white px-4 py-2 rounded">Login</button>
+            
+        
+            <button type="button" onclick="location.href='@Url.Page("/Index")'" class="bg-gray-300 px-4 py-2 rounded">Kembali</button>
+            
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmLogin() {
+        if (!$("#loginForm").valid()) {
+        return; // Berhenti jika ada field required yang kosong
+        }
+        Swal.fire({
+        title: 'Memproses...',
+        text: 'Logging In...',
+        allowOutsideClick: false,
+        didOpen: () => {
+        Swal.showLoading();
+        }
+        });
+        document.getElementById('loginForm').submit();
+        }
+    </script>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        Swal.fire({
+        icon: 'error',
+        title: 'Gagal!',
+        text: '@TempData["ErrorMessage"]',
+        showConfirmButton: false,
+        timer: 2000
+        });
+    </script>
+}

@@ -1,0 +1,103 @@
+﻿@page "{id:int}"
+@model EditModel
+
+<div class="max-w-md mx-auto mt-10 p-6 bg-white shadow-lg rounded-lg border border-gray-200">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">Edit Profil User</h2>
+    
+    <form method="post" id="editForm" class="space-y-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700">User ID</label>
+            <input asp-for="UserData.UserID" class="w-full border border-gray-300 p-2 rounded bg-gray-50" readonly />
+            <p class="text-xs text-gray-500 mt-1">User ID tidak dapat diubah.</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Username</label>
+            <input required asp-for="UserData.Username" class="w-full border border-gray-300 p-2 rounded focus:ring-blue-500 focus:border-blue-500" />
+            <span asp-validation-for="UserData.Username" class="text-red-500 text-xs"></span>
+
+            @* <p class="text-xs text-gray-500 mt-1">Username tidak dapat diubah.</p> *@
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">FirstName</label>
+            <input required asp-for="UserData.Firstname" class="w-full border border-gray-300 p-2 rounded focus:ring-blue-500 focus:border-blue-500" />
+            <span asp-validation-for="UserData.Username" class="text-red-500 text-xs"></span>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">LastName</label>
+            <input asp-for="UserData.Lastname" class="w-full border border-gray-300 p-2 rounded focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input asp-for="UserData.IsActive" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded" />
+            <label class="text-sm text-gray-700">User Aktif</label>
+        </div>
+
+        <div class="flex gap-2">
+            <button type="button" onclick="confirmSave()" class="bg-green-500 text-white px-4 py-2 rounded">Simpan</button>
+            @* <form method="post" class="inline"> *@
+            <button type="button" onclick="confirmCancel()" class="bg-gray-300 px-4 py-2 rounded">Batal</button>
+            @* </form> *@
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmCancel() {
+        Swal.fire({
+        title: 'Peringatan',
+        text: "Apakah Anda yakin untuk membatalkan proses ini?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya',
+        cancelButtonText: 'Batal'
+        }).then((result) => {
+        if (result.isConfirmed) {
+        window.location.href = '@Url.Page("/Index")';
+        }
+        })
+        }
+
+        function confirmSave() {
+        if (!$("#editForm").valid()) {
+        return; // Berhenti jika ada field required yang kosong
+        }
+        Swal.fire({
+        title: 'Peringatan',
+        text: "Apakah Anda yakin untuk menambahkan user ini?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya',
+        cancelButtonText: 'Batal'
+        }).then((result) => {
+        if (result.isConfirmed) {
+        // await Swal.fire("Data berhasil disimpan!", "", "success");
+        // window.location.href = '@Url.Page("/Index")';
+        Swal.fire({
+        title: 'Memproses...',
+        text: 'Sedang menyimpan data ke server',
+        allowOutsideClick: false,
+        didOpen: () => {
+        Swal.showLoading();
+        }
+        });
+                    
+        // Kirim form ke server (memanggil OnPostAsync di .cs)
+        document.getElementById('editForm').submit();
+        }
+        })
+        }
+
+        
+    </script>
+}

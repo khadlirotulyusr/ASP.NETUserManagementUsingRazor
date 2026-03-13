@@ -1,0 +1,96 @@
+﻿@page
+@model CreateModel
+
+<div class="max-w-md mx-auto mt-10 p-6 bg-white shadow rounded">
+    <h2 class="text-xl font-bold mb-4">Tambah User Baru</h2>
+    <form method="post" id="createForm" class="space-y-4">
+        <div>
+            <label class="block">Username</label>
+            <input required asp-for="NewUser.Username" class="w-full border p-2 rounded" />
+            <span asp-validation-for="NewUser.Username" class="text-red-500 text-xs"></span>
+
+        </div>
+        
+        <div>
+            <label class="block">Firstname</label>
+            <input required asp-for="NewUser.Firstname" class="w-full border p-2 rounded" />
+            <span asp-validation-for="NewUser.Firstname" class="text-red-500 text-xs"></span>
+
+        </div>
+        <div>
+            <label class="block">LastName</label>
+            <input asp-for="NewUser.Lastname" class="w-full border p-2 rounded" />
+        </div>
+        <div>
+            <label class="block">Password</label>
+            <input required asp-for="NewUser.Password" type="password" class="w-full border p-2 rounded" />
+            <span asp-validation-for="NewUser.Password" class="text-red-500 text-xs"></span>
+        
+        </div>
+        <div class="flex gap-2">
+            <button type="button" onclick="confirmSave()" class="bg-green-500 text-white px-4 py-2 rounded">Simpan</button>
+            @* <form method="post" class="inline"> *@
+            <button type="button" onclick="confirmCancel()" class="bg-gray-300 px-4 py-2 rounded">Batal</button>
+            @* </form> *@
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmCancel() {
+        Swal.fire({
+        title: 'Peringatan',
+        text: "Apakah Anda yakin untuk membatalkan proses ini?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya',
+        cancelButtonText: 'Batal'
+        }).then((result) => {
+        if (result.isConfirmed) {
+        window.location.href = '@Url.Page("/Index")';
+        }
+        })
+        }
+
+        function confirmSave() {
+        if (!$("#createForm").valid()) {
+        return; // Berhenti jika ada field required yang kosong
+        }
+        Swal.fire({
+        title: 'Peringatan',
+        text: "Apakah Anda yakin untuk menambahkan user ini?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya',
+        cancelButtonText: 'Batal'
+        }).then((result) => {
+        if (result.isConfirmed) {
+        Swal.fire({
+        title: 'Memproses...',
+        text: 'Sedang menyimpan data ke server',
+        allowOutsideClick: false,
+        didOpen: () => {
+        Swal.showLoading();
+        }
+        });
+                    
+        
+        document.getElementById('createForm').submit();
+        console.log(NewUser);
+        }
+        })
+        }
+
+        function saveValidation(){
+
+        }
+    </script>
+}

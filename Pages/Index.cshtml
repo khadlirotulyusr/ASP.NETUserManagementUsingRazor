@@ -1,0 +1,117 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <div class="items-center justify-center">
+        <h2 class="font-bold text-xl">List of Registered User</h2>
+    </div>
+    <div class=" flex flex-row gap-2">
+        <form method="get" asp-page="/User/Create" class="inline">
+            <button type="submit" title="Create User" class="mb-4 px-2 py-1 bordered rounded-md bg-green-500 text-black">Create User</button>
+        </form>
+        <form method="get" asp-page="/User/Login" class="inline">
+            <button type="submit" title="Test Login" class="mb-4 px-2 py-1 bordered rounded-md bg-yellow-500 text-black">Test Login</button>
+        </form>
+
+    </div>
+    @if (Model.Users.Count() > 0)
+    {
+        <table class="table table-striped border">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Username</th>
+                    <th>Fullname</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+        
+
+                @foreach (var item in Model.Users.Select((user, index) => new { user, index }))
+                {
+                    <tr>
+                        <td>@(item.index + 1)</td>
+                        <td>@item.user.Username</td>
+                        <td>@item.user.Firstname @item.user.Lastname</td>
+                        <td>@(item.user.IsActive ? "Aktif" : "Nonaktif")</td>
+                        <td>
+                            <div className='flex flex-row'>
+                                <button onclick="location.href='@Url.Page("/User/Edit", new { id = item.user.UserID })'" title="Edit data" class="px-2 bordered rounded-md bg-blue-500 text-white">Edit</button>
+                                
+                                <form id="delete-form-@item.user.UserID" method="post" asp-page-handler="Delete" asp-route-id="@item.user.UserID" class="inline">
+                                    <button type="button"
+                                            class="px-2 bordered rounded-md bg-red-500 text-white"
+                                            onclick="confirmDelete('@item.user.UserID', '@item.user.Username')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <tr>No Users Registered.</tr>
+    }
+    
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name) {
+            Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: "User " + name + " akan dihapus permanen!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+        document.getElementById('delete-form-' + id).submit();                }
+            })
+        }
+    </script>
+
+    <script>
+        function confirmCancel() {
+            Swal.fire({
+                title: 'Peringatan',
+                text: "Apakah Anda yakin untuk membatalkan proses ini?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    RedirectToPage("/Index");
+                }
+            })
+        }
+    </script>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '@TempData["SuccessMessage"]',
+            showConfirmButton: false,
+            timer: 2000
+        });
+    </script>
+}
